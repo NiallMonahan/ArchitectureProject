@@ -12,7 +12,17 @@ Look at builtin_pwd below as a complete example to follow.
 import os
 import sys
 import time
+import threading
+import queue
+import requests
 import psutil
+
+# Shared state for download command
+_dl_queue = queue.Queue()
+_dl_lock = threading.Lock()
+_dl_completed = 0
+_dl_workers = []
+_dl_total = 0
 
 
 # ---------------------------------------------------------------------------
@@ -207,3 +217,71 @@ def builtin_sysinfo(args):
             time.sleep(interval)
     except KeyboardInterrupt:
         print()
+
+
+def _download_worker():
+    global _dl_completed
+    while True:
+        try:
+            url = _dl_queue.get(timeout=2)
+        except queue.Empty:
+            break
+        try:
+            filename = url.split("/")[-1]
+            response = requests.get(url, timeout=30, stream=True)
+            filepath = os.path.join("downloads", filename)
+            with open(filepath, "wb") as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    f.write(chunk)
+            with _dl_lock:
+                _dl_completed += 1
+            print(f"\n[download] Done: {filename}")
+        except Exception as e:
+            print(f"\n[download] Error: {url} — {e}")
+        finally:
+            _dl_queue.task_done()
+
+
+def builtin_download(args):
+    global _dl_completed, _dl_workers, _dl_total
+
+    if not args:
+        print("download: missing argument. Usage: download <file> [-w <workers>] or download --status")
+        return
+
+    if args[0] == "--status":
+        active = sum(1 for w in _dl_workers if w.is_alive())
+        print(f"Queued:    {_dl_queue.qsize()}")
+        print(f"Workers:   {active} active")
+        print(f"Completed: {_dl_completed} / {_dl_total}")
+        return
+
+    num_workers = 3
+    filename = args[0]
+    if "-w" in args:
+        idx = args.index("-w")
+        if idx + 1 < len(args):
+            num_workers = int(args[idx + 1])
+
+    try:
+        with open(filename, "r") as f:
+            urls = [line.strip() for line in f if line.strip()]
+    except FileNotFoundError:
+        print(f"download: {filename}: No such file or directory")
+        return
+
+    _dl_completed = 0
+    _dl_workers.clear()
+    _dl_total = len(urls)
+
+    os.makedirs("downloads", exist_ok=True)
+
+    for url in urls:
+        _dl_queue.put(url)
+
+    for _ in range(num_workers):
+        t = threading.Thread(target=_download_worker, daemon=True)
+        t.start()
+        _dl_workers.append(t)
+
+    print(f"[download] Started {num_workers} workers downloading {len(urls)} files to ./downloads/")
