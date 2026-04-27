@@ -11,6 +11,7 @@ Look at builtin_pwd below as a complete example to follow.
 
 import os
 import sys
+import time
 import psutil
 
 
@@ -152,3 +153,57 @@ def builtin_wc(args):
             print(f"wc: {filename}: Permission denied")
     if len(args) > 1:
         print(f"{total_lines:>8} {total_words:>8} {total_chars:>8} total")
+
+
+def builtin_sysinfo(args):
+    sort_by = "memory"
+    interval = 2
+
+    if "--sort" in args:
+        idx = args.index("--sort")
+        if idx + 1 < len(args):
+            sort_by = args[idx + 1]
+
+    try:
+        while True:
+            print("\033[H\033[J", end="")
+
+            mem = psutil.virtual_memory()
+            swap = psutil.swap_memory()
+            print("=== Memory ===")
+            print(f"Total:     {mem.total / 1024**3:.2f} GB")
+            print(f"Used:      {mem.used / 1024**3:.2f} GB")
+            print(f"Available: {mem.available / 1024**3:.2f} GB")
+            print(f"Usage:     {mem.percent}%")
+            print(f"Swap:      {swap.used / 1024**3:.2f} GB / {swap.total / 1024**3:.2f} GB ({swap.percent}%)")
+
+            print()
+            cpu_overall = psutil.cpu_percent(interval=0.1)
+            cpu_cores = psutil.cpu_percent(interval=0.1, percpu=True)
+            print("=== CPU ===")
+            print(f"Overall: {cpu_overall}%")
+            for i, core in enumerate(cpu_cores):
+                print(f"  Core {i}: {core}%")
+
+            print()
+            print(f"=== Top 10 Processes (sorted by {sort_by}) ===")
+            processes = []
+            for p in psutil.process_iter(["pid", "name", "memory_percent", "cpu_percent"]):
+                try:
+                    processes.append(p.info)
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    pass
+
+            if sort_by == "cpu":
+                processes.sort(key=lambda x: x["cpu_percent"] or 0, reverse=True)
+            else:
+                processes.sort(key=lambda x: x["memory_percent"] or 0, reverse=True)
+
+            print(f"{'PID':>8} {'NAME':<20} {'MEM%':>6} {'CPU%':>6}")
+            for p in processes[:10]:
+                print(f"{p['pid']:>8} {p['name']:<20} {p['memory_percent']:>6.2f} {p['cpu_percent']:>6.2f}")
+
+            print(f"\nRefreshing every {interval}s — Ctrl+C to exit")
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        print()
