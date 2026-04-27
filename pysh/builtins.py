@@ -56,3 +56,7 @@ def builtin_cd(args):
 #       Each function receives a list of string arguments.
 #       Look at builtin_pwd above as an example to follow.
 # ---------------------------------------------------------------------------
+
+# Echo command
+def builtin_echo(args):
+    print(" ".join(args))
