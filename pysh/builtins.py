@@ -48,8 +48,7 @@ def builtin_exit(args):
     sys.exit(0)
 
 def builtin_cd(args):
-    new_dr = args
-    os.chdir(new_dr)
+    os.chdir(args[0])
 
 
 # ---------------------------------------------------------------------------
