@@ -94,3 +94,17 @@ def builtin_procinfo(args):
         print(f"procinfo: no process with PID {args[0]}")
     except psutil.AccessDenied:
         print(f"procinfo: access denied for PID {args[0]}")
+
+# cat command
+def builtin_cat(args):
+    if not args:
+        print("cat: missing file operand")
+        return
+    for filename in args:
+        try:
+            with open(filename, "r") as f:
+                print(f.read(), end="")
+        except FileNotFoundError:
+            print(f"cat: {filename}: No such file or directory")
+        except PermissionError:
+            print(f"cat: {filename}: Permission denied")
