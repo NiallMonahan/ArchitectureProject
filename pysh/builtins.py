@@ -60,3 +60,13 @@ def builtin_cd(args):
 # Echo command
 def builtin_echo(args):
     print(" ".join(args))
+
+# help command
+def builtin_help(args):
+    print("Built-in commands:")
+    print("  pwd              - print current working directory")
+    print("  cd <path>        - change current working directory")
+    print("  echo <text>      - print text to the terminal")
+    print("  help             - show this help message")
+    print("  exit             - exit the shell")
+    print("  procinfo <pid>   - show info about a process")

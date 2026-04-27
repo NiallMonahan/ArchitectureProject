@@ -13,7 +13,7 @@ import grp
 import os
 import subprocess
 
-from pysh.builtins import builtin_exit, builtin_pwd, builtin_cd, builtin_echo
+from pysh.builtins import builtin_exit, builtin_pwd, builtin_cd, builtin_echo, builtin_help
 from pysh.colors import BLUE, GREEN, RESET
 
 
@@ -57,6 +57,8 @@ def execute(command, args):
         builtin_cd(args)
     elif command == "echo":
         builtin_echo(args)
+    elif command == "help":
+        builtin_help(args)
     else:
         # Run external commands as a child process.
         # subprocess.run will search for the command on the system PATH,
