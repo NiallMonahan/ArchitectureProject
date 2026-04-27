@@ -11,6 +11,7 @@ Look at builtin_pwd below as a complete example to follow.
 
 import os
 import sys
+import psutil
 
 
 # ---------------------------------------------------------------------------
@@ -70,3 +71,27 @@ def builtin_help(args):
     print("  help             - show this help message")
     print("  exit             - exit the shell")
     print("  procinfo <pid>   - show info about a process")
+
+# process info command
+def builtin_procinfo(args):
+    if not args:
+        print("procinfo: missing pid")
+        return
+    try:
+        pid = int(args[0])
+        p = psutil.Process(pid)
+        mem = p.memory_info()
+        cpu = p.cpu_times()
+        print(f"PID:         {pid}")
+        print(f"Name:        {p.name()}")
+        print(f"Status:      {p.status()}")
+        print(f"Parent PID:  {p.ppid()}")
+        print(f"Memory RSS:  {mem.rss / 1024 / 1024:.2f} MB")
+        print(f"CPU user:    {cpu.user:.2f}s")
+        print(f"CPU system:  {cpu.system:.2f}s")
+    except ValueError:
+        print(f"procinfo: '{args[0]}' is not a valid PID")
+    except psutil.NoSuchProcess:
+        print(f"procinfo: no process with PID {args[0]}")
+    except psutil.AccessDenied:
+        print(f"procinfo: access denied for PID {args[0]}")
