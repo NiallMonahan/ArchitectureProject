@@ -108,3 +108,23 @@ def builtin_cat(args):
             print(f"cat: {filename}: No such file or directory")
         except PermissionError:
             print(f"cat: {filename}: Permission denied")
+
+# head command
+def builtin_head(args):
+    if not args:
+        print("head: missing file operand")
+        return
+    n = 10
+    filenames = args
+    if args[0] == "-n":
+        n = int(args[1])
+        filenames = args[2:]
+    for filename in filenames:
+        try:
+            with open(filename, "r") as f:
+                lines = f.readlines()
+            print("".join(lines[:n]), end="")
+        except FileNotFoundError:
+            print(f"head: {filename}: No such file or directory")
+        except PermissionError:
+            print(f"head: {filename}: Permission denied")
