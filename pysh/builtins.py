@@ -128,3 +128,27 @@ def builtin_head(args):
             print(f"head: {filename}: No such file or directory")
         except PermissionError:
             print(f"head: {filename}: Permission denied")
+
+
+def builtin_wc(args):
+    if not args:
+        print("wc: missing file operand")
+        return
+    total_lines, total_words, total_chars = 0, 0, 0
+    for filename in args:
+        try:
+            with open(filename, "r") as f:
+                content = f.read()
+            lines = content.splitlines()
+            words = content.split()
+            chars = len(content)
+            total_lines += len(lines)
+            total_words += len(words)
+            total_chars += chars
+            print(f"{len(lines):>8} {len(words):>8} {chars:>8} {filename}")
+        except FileNotFoundError:
+            print(f"wc: {filename}: No such file or directory")
+        except PermissionError:
+            print(f"wc: {filename}: Permission denied")
+    if len(args) > 1:
+        print(f"{total_lines:>8} {total_words:>8} {total_chars:>8} total")
