@@ -1,0 +1,8 @@
+The quick brown fox jumps over the lazy dog.
+This is a sample text file used for testing the wc command.
+It has multiple lines of text with various words and characters.
+Python is a great language for building shell programs.
+Architecture and Operating Systems is a fun module.
+The shell reads this file and counts every line word and character.
+Here is another line just to add more content to the file.
+And one final line to wrap things up nicely.

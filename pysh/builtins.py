@@ -64,16 +64,14 @@ def builtin_cd(args):
 
 
 # ---------------------------------------------------------------------------
-# TODO: Implement the remaining built-in commands below.
-#       Each function receives a list of string arguments.
-#       Look at builtin_pwd above as an example to follow.
+# Part 1 - Command Execution and Built-in Commands
 # ---------------------------------------------------------------------------
 
-# Echo command
+# Echo command — test: echo hello world
 def builtin_echo(args):
     print(" ".join(args))
 
-# help command
+# help command — test: help
 def builtin_help(args):
     print("Built-in commands:")
     print("  pwd                        - print current working directory")
@@ -89,21 +87,28 @@ def builtin_help(args):
     print("  download <file> [-w N]     - download URLs from file using N workers (default 3)")
     print("  download --status          - show download queue and progress")
 
-# process info command
+# process info command — test: procinfo 1
 def builtin_procinfo(args):
     if not args:
         print("procinfo: missing pid")
         return
     try:
-        pid = int(args[0])
+        # convert to pid to int
+        pid = int(args[0]) 
+        # assign process to p
         p = psutil.Process(pid)
+
+        # grab memory and CPU usage from the OS 
         mem = p.memory_info()
         cpu = p.cpu_times()
+
         print(f"PID:         {pid}")
         print(f"Name:        {p.name()}")
         print(f"Status:      {p.status()}")
         print(f"Parent PID:  {p.ppid()}")
+        # RSS is the actual physical memory the process is using
         print(f"Memory RSS:  {mem.rss / 1024 / 1024:.2f} MB")
+        # user = time spent running the process, system = time spent on kernel calls
         print(f"CPU user:    {cpu.user:.2f}s")
         print(f"CPU system:  {cpu.system:.2f}s")
     except ValueError:
@@ -113,10 +118,14 @@ def builtin_procinfo(args):
     except psutil.AccessDenied:
         print(f"procinfo: access denied for PID {args[0]}")
 
-# cat command
+# ---------------------------------------------------------------------------
+# Part 2 - File Utilities
+# ---------------------------------------------------------------------------
+
+# cat command — test: cat test_urls.txt
 def builtin_cat(args):
     if not args:
-        print("cat: missing file operand")
+        print("cat: missing file")
         return
     for filename in args:
         try:
@@ -127,7 +136,7 @@ def builtin_cat(args):
         except PermissionError:
             print(f"{RED}cat: {filename}: Permission denied{RESET}")
 
-# head command
+# head command — test: head -n 3 test_urls.txt
 def builtin_head(args):
     if not args:
         print("head: missing file operand")
@@ -148,6 +157,7 @@ def builtin_head(args):
             print(f"{RED}head: {filename}: Permission denied{RESET}")
 
 
+# wc command — test: wc test_text.txt
 def builtin_wc(args):
     if not args:
         print("wc: missing file operand")
@@ -172,9 +182,14 @@ def builtin_wc(args):
         print(f"{total_lines:>8} {total_words:>8} {total_chars:>8} total")
 
 
+# ---------------------------------------------------------------------------
+# Part 3 - Memory and System Monitoring
+# ---------------------------------------------------------------------------
+
+# sysinfo command — test: sysinfo or sysinfo --sort cpu
 def builtin_sysinfo(args):
     sort_by = "memory"
-    interval = 2
+    interval = 5
 
     if "--sort" in args:
         idx = args.index("--sort")
@@ -183,8 +198,6 @@ def builtin_sysinfo(args):
 
     try:
         while True:
-            print("\033[H\033[J", end="")
-
             mem = psutil.virtual_memory()
             swap = psutil.swap_memory()
             print(f"{BLUE}=== Memory ==={RESET}")
@@ -226,6 +239,8 @@ def builtin_sysinfo(args):
         print()
 
 
+# Each worker runs in its own thread. It keeps grabbing URLs from the shared queue
+# and downloading them one by one until the queue is empty, then it stops.
 def _download_worker():
     global _dl_completed
     while True:
@@ -249,6 +264,11 @@ def _download_worker():
             _dl_queue.task_done()
 
 
+# ---------------------------------------------------------------------------
+# Part 4 - Concurrency: Multi-threaded File Downloader
+# ---------------------------------------------------------------------------
+
+# download command — test: download test_urls.txt or download --status
 def builtin_download(args):
     global _dl_completed, _dl_workers, _dl_total
 
