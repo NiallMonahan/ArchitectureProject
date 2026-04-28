@@ -75,12 +75,18 @@ def builtin_echo(args):
 # help command
 def builtin_help(args):
     print("Built-in commands:")
-    print("  pwd              - print current working directory")
-    print("  cd <path>        - change current working directory")
-    print("  echo <text>      - print text to the terminal")
-    print("  help             - show this help message")
-    print("  exit             - exit the shell")
-    print("  procinfo <pid>   - show info about a process")
+    print("  pwd                        - print current working directory")
+    print("  cd <path>                  - change current working directory")
+    print("  echo <text>                - print text to the terminal")
+    print("  help                       - show this help message")
+    print("  exit                       - exit the shell")
+    print("  procinfo <pid>             - show info about a process")
+    print("  cat <file> [file2 ...]     - print contents of one or more files")
+    print("  head [-n N] <file>         - print first N lines of a file (default 10)")
+    print("  wc <file> [file2 ...]      - count lines, words, and characters in files")
+    print("  sysinfo [--sort cpu|memory]- show live memory, CPU, and process info")
+    print("  download <file> [-w N]     - download URLs from file using N workers (default 3)")
+    print("  download --status          - show download queue and progress")
 
 # process info command
 def builtin_procinfo(args):
