@@ -12,6 +12,7 @@ This is the main module. It runs the shell loop:
 import grp
 import os
 import subprocess
+import readline
 
 from pysh.builtins import builtin_exit, builtin_pwd, builtin_cd, builtin_echo, builtin_help, builtin_procinfo, builtin_cat, builtin_head, builtin_wc, builtin_sysinfo, builtin_download
 from pysh.colors import BLUE, GREEN, RESET
@@ -23,7 +24,7 @@ def prompt():
     user = os.environ.get("USER")
     group = grp.getgrgid(os.getgid()).gr_name
 
-    return f"{GREEN}{user}@{group}{RESET}:{BLUE}{cwd}{RESET}$ "
+    return f"\001{GREEN}\002{user}@{group}\001{RESET}\002:\001{BLUE}\002{cwd}\001{RESET}\002$ "
 
 
 def parse(line):

@@ -16,6 +16,7 @@ import threading
 import queue
 import requests
 import psutil
+from pysh.colors import RED, GREEN, YELLOW, BLUE, RESET
 
 # Shared state for download command
 _dl_queue = queue.Queue()
@@ -122,9 +123,9 @@ def builtin_cat(args):
             with open(filename, "r") as f:
                 print(f.read(), end="")
         except FileNotFoundError:
-            print(f"cat: {filename}: No such file or directory")
+            print(f"{RED}cat: {filename}: No such file or directory{RESET}")
         except PermissionError:
-            print(f"cat: {filename}: Permission denied")
+            print(f"{RED}cat: {filename}: Permission denied{RESET}")
 
 # head command
 def builtin_head(args):
@@ -142,9 +143,9 @@ def builtin_head(args):
                 lines = f.readlines()
             print("".join(lines[:n]), end="")
         except FileNotFoundError:
-            print(f"head: {filename}: No such file or directory")
+            print(f"{RED}head: {filename}: No such file or directory{RESET}")
         except PermissionError:
-            print(f"head: {filename}: Permission denied")
+            print(f"{RED}head: {filename}: Permission denied{RESET}")
 
 
 def builtin_wc(args):
@@ -164,9 +165,9 @@ def builtin_wc(args):
             total_chars += chars
             print(f"{len(lines):>8} {len(words):>8} {chars:>8} {filename}")
         except FileNotFoundError:
-            print(f"wc: {filename}: No such file or directory")
+            print(f"{RED}wc: {filename}: No such file or directory{RESET}")
         except PermissionError:
-            print(f"wc: {filename}: Permission denied")
+            print(f"{RED}wc: {filename}: Permission denied{RESET}")
     if len(args) > 1:
         print(f"{total_lines:>8} {total_words:>8} {total_chars:>8} total")
 
@@ -186,23 +187,23 @@ def builtin_sysinfo(args):
 
             mem = psutil.virtual_memory()
             swap = psutil.swap_memory()
-            print("=== Memory ===")
+            print(f"{BLUE}=== Memory ==={RESET}")
             print(f"Total:     {mem.total / 1024**3:.2f} GB")
             print(f"Used:      {mem.used / 1024**3:.2f} GB")
             print(f"Available: {mem.available / 1024**3:.2f} GB")
-            print(f"Usage:     {mem.percent}%")
+            print(f"Usage:     {YELLOW}{mem.percent}%{RESET}")
             print(f"Swap:      {swap.used / 1024**3:.2f} GB / {swap.total / 1024**3:.2f} GB ({swap.percent}%)")
 
             print()
             cpu_overall = psutil.cpu_percent(interval=0.1)
             cpu_cores = psutil.cpu_percent(interval=0.1, percpu=True)
-            print("=== CPU ===")
-            print(f"Overall: {cpu_overall}%")
+            print(f"{BLUE}=== CPU ==={RESET}")
+            print(f"Overall: {YELLOW}{cpu_overall}%{RESET}")
             for i, core in enumerate(cpu_cores):
                 print(f"  Core {i}: {core}%")
 
             print()
-            print(f"=== Top 10 Processes (sorted by {sort_by}) ===")
+            print(f"{BLUE}=== Top 10 Processes (sorted by {sort_by}) ==={RESET}")
             processes = []
             for p in psutil.process_iter(["pid", "name", "memory_percent", "cpu_percent"]):
                 try:
